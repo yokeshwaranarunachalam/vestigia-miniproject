@@ -12,14 +12,14 @@ export default function AchievementCard({ icon: Icon, title, metadata, descripti
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
           <h3 className="text-lg font-bold text-gray-900 truncate pr-16">{title}</h3>
           
-          <div className="flex items-center gap-2 sm:absolute sm:top-5 sm:right-5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-2 sm:absolute sm:top-5 sm:right-5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity">
             {onEdit && (
-              <button onClick={onEdit} className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md">
+              <button onClick={onEdit} className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md" title="Edit">
                 <Edit2 className="w-4 h-4" />
               </button>
             )}
             {onDelete && (
-              <button onClick={onDelete} className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md">
+              <button onClick={onDelete} className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md" title="Delete">
                 <Trash2 className="w-4 h-4" />
               </button>
             )}

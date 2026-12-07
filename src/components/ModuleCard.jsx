@@ -19,7 +19,7 @@ export default function ModuleCard({
         {Icon && <Icon className="w-12 h-12 text-blue-500 opacity-80" />}
 
         {(onEdit || onDelete) && (
-          <div className="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-all">
             {onEdit && (
               <button 
                 type="button"
@@ -75,7 +75,7 @@ export default function ModuleCard({
           </div>
         )}
         
-        {(onView || onDownload || githubUrl) && (
+        {(onView || onDownload || githubUrl || onDelete) && (
           <div className="mt-auto flex gap-2 pt-2">
             {onView && (
               <button 
@@ -104,6 +104,19 @@ export default function ModuleCard({
                 className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-blue-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-blue-700 hover:shadow-sm transition-all"
               >
                 <Download className="w-4 h-4" /> Download
+              </button>
+            )}
+            {onDelete && (
+              <button 
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete();
+                }}
+                className="p-2 border border-red-200 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-700 transition-colors flex-shrink-0"
+                title="Delete item"
+              >
+                <Trash2 className="w-4 h-4" />
               </button>
             )}
           </div>

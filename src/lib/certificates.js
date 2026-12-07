@@ -80,6 +80,16 @@ export async function addCertificate({ title, provider, issuedOn, file, credenti
     throw new Error('You must be logged in to add a certificate.');
   }
 
+  // Ensure profile row exists to satisfy foreign key
+  try {
+    await supabase.from('profiles').upsert({
+      id: user.id,
+      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Student',
+    }, { onConflict: 'id' });
+  } catch (pErr) {
+    console.warn('[addCertificate] Note on profile upsert:', pErr);
+  }
+
   let uploadedFilePath = null;
   let uploadedFileName = null;
   let uploadedFileSizeBytes = null;

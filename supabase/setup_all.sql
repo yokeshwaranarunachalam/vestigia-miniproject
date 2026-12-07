@@ -1,12 +1,79 @@
 -- ==============================================================================
 -- Vestigia Consolidated Setup Migration (Idempotent / Safe to Re-run)
--- Combines increments 0002 through 0005:
+-- Combines:
+--   0. Profiles Table, Auth Trigger & Policies
 --   1. Semesters (Academics)
 --   2. Certificates & Certificates Storage Bucket
 --   3. Projects & Achievements
 --   4. Hackathons & Uploads Tracking
 --   5. Dashboard Stats & Global Search RPC Functions
 -- ==============================================================================
+
+-- ------------------------------------------------------------------------------
+-- 0. PROFILES & AUTH TRIGGER
+-- ------------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  roll_number text,
+  department text,
+  college text,
+  joining_year text,
+  graduating_year text,
+  is_public boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles add column if not exists college text;
+alter table public.profiles add column if not exists joining_year text;
+alter table public.profiles add column if not exists graduating_year text;
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "users read own profile" on public.profiles;
+create policy "users read own profile"
+  on public.profiles
+  for select
+  using (auth.uid() = id or is_public = true);
+
+drop policy if exists "users update own profile" on public.profiles;
+create policy "users update own profile"
+  on public.profiles
+  for update
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+drop policy if exists "users insert own profile" on public.profiles;
+create policy "users insert own profile"
+  on public.profiles
+  for insert
+  with check (auth.uid() = id);
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''))
+  on conflict (id) do update
+  set full_name = coalesce(excluded.full_name, public.profiles.full_name);
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Backfill any existing auth.users into public.profiles if they don't have a row
+insert into public.profiles (id, full_name)
+select id, coalesce(raw_user_meta_data->>'full_name', '')
+from auth.users
+on conflict (id) do nothing;
 
 -- ------------------------------------------------------------------------------
 -- 1. ACADEMICS / SEMESTERS

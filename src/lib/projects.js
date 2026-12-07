@@ -112,6 +112,16 @@ export async function addProject({ title, description, techStack, projectUrl, gi
     throw new Error('You must be logged in to add a project.');
   }
 
+  // Ensure profile row exists to satisfy foreign key
+  try {
+    await supabase.from('profiles').upsert({
+      id: user.id,
+      full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Student',
+    }, { onConflict: 'id' });
+  } catch (pErr) {
+    console.warn('[addProject] Note on profile upsert:', pErr);
+  }
+
   const newRow = {
     user_id: user.id,
     title: title.trim(),

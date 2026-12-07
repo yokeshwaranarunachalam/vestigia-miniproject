@@ -44,7 +44,7 @@ export default function HackathonCard({
               </div>
             )}
             {(onEdit || onDelete) && (
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity">
                 {onEdit && (
                   <button 
                     type="button"

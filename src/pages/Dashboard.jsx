@@ -103,39 +103,45 @@ export default function Dashboard() {
               <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading GPA trend...
             </div>
           ) : gpaTrend.length > 0 ? (
-            <div className="h-[250px] flex items-end justify-between gap-3 px-4 relative pt-4">
+            <div className="h-[250px] flex flex-col justify-end relative pt-4 pb-2 px-6">
               {/* Background grid lines */}
-              <div className="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6">
+              <div className="absolute inset-0 flex flex-col justify-between pointer-events-none px-6 pt-4 pb-8">
                 {[10, 8, 6, 4, 2, 0].map((val) => (
-                  <div key={val} className="w-full border-b border-gray-100 flex items-center h-0">
-                    <span className="absolute -left-2 text-[10px] text-gray-400 font-medium">{val}</span>
+                  <div key={val} className="w-full border-b border-gray-100 flex items-center relative">
+                    <span className="absolute -left-6 text-[10px] text-gray-400 font-medium">{val}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Bars */}
-              {gpaTrend.map((sem) => {
-                const heightPercentage = Math.min(100, Math.max(10, (Number(sem.gpa) / 10) * 100));
-                return (
-                  <div key={sem.semester} className="w-full flex flex-col items-center group relative z-10">
-                    {/* Tooltip */}
-                    <div className="absolute -top-8 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20 pointer-events-none">
-                      Sem {sem.semester}: {Number(sem.gpa).toFixed(2)} GPA
+              {/* Bars track */}
+              <div className="h-[180px] w-full flex items-end justify-around gap-4 relative z-10">
+                {gpaTrend.map((sem) => {
+                  const gpaNum = Number(sem.gpa) || 0;
+                  const heightPx = Math.max(12, Math.min(180, Math.round((gpaNum / 10) * 180)));
+
+                  return (
+                    <div key={sem.semester} className="flex-1 max-w-[64px] flex flex-col items-center justify-end h-full group relative">
+                      {/* GPA Score Badge on top */}
+                      <div className="mb-2 px-2 py-0.5 bg-blue-600 text-white text-[11px] font-bold rounded shadow-sm opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-all">
+                        {gpaNum.toFixed(2)}
+                      </div>
+
+                      {/* Bar */}
+                      <div 
+                        className="w-full bg-gradient-to-t from-blue-600 to-indigo-500 rounded-t-md shadow-sm hover:from-blue-700 hover:to-indigo-600 transition-all cursor-pointer relative"
+                        style={{ height: `${heightPx}px` }}
+                      >
+                        <div className="absolute inset-x-0 top-0 h-1 bg-white/30 rounded-t-md"></div>
+                      </div>
+
+                      {/* Label */}
+                      <span className="text-xs font-semibold text-gray-600 mt-2 whitespace-nowrap">
+                        Sem {sem.semester}
+                      </span>
                     </div>
-                    
-                    {/* Bar */}
-                    <div 
-                      className="w-full max-w-[44px] bg-blue-100 rounded-t-sm relative overflow-hidden group-hover:bg-blue-200 transition-colors cursor-pointer"
-                      style={{ height: `${heightPercentage}%` }}
-                    >
-                      <div className="absolute bottom-0 w-full bg-blue-600 h-full rounded-t-sm origin-bottom scale-y-100 opacity-90 group-hover:opacity-100"></div>
-                    </div>
-                    
-                    {/* Label */}
-                    <span className="text-xs font-medium text-gray-500 mt-2">Sem {sem.semester}</span>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           ) : (
             <div className="h-[250px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-gray-200 rounded-lg">

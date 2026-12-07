@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import SemesterPill from '../components/SemesterPill';
-import { getAcademics, saveSemester } from '../lib/academics';
+import { getAcademics, saveSemester, deleteSemester } from '../lib/academics';
 import { validateFile } from '../lib/fileValidation';
 import { supabase } from '../lib/supabase';
 import { friendlyError } from '../lib/errors';
@@ -82,6 +82,22 @@ export default function Academics() {
   const handleDownloadReport = () => {
     // TODO: Replace window.print() with a dedicated PDF export library (e.g. jsPDF / html2pdf) later
     window.print();
+  };
+
+  const [deletingSem, setDeletingSem] = useState(false);
+  const handleDeleteSemester = async () => {
+    const confirmed = window.confirm(`Are you sure you want to delete all marks for Semester ${activeSem}?`);
+    if (!confirmed) return;
+
+    setDeletingSem(true);
+    try {
+      await deleteSemester(activeSem);
+      await loadSemesterData(activeSem);
+    } catch (err) {
+      alert(`Failed to delete semester records: ${err.message}`);
+    } finally {
+      setDeletingSem(false);
+    }
   };
 
   // Open Upload Modal
@@ -303,11 +319,28 @@ export default function Academics() {
       {/* Subjects Table / Empty State */}
       <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50 flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-gray-900">Academic Record - Sem {activeSem}</h2>
-          {loading && (
-            <div className="flex items-center gap-1.5 text-xs text-blue-600">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading...
-            </div>
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg font-semibold text-gray-900">Academic Record - Sem {activeSem}</h2>
+            {loading && (
+              <div className="flex items-center gap-1.5 text-xs text-blue-600">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading...
+              </div>
+            )}
+          </div>
+          {currentSubjects.length > 0 && !loading && (
+            <button
+              onClick={handleDeleteSemester}
+              disabled={deletingSem}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer"
+              title={`Delete Semester ${activeSem} Marks`}
+            >
+              {deletingSem ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="w-3.5 h-3.5" />
+              )}
+              <span>Delete Semester Marks</span>
+            </button>
           )}
         </div>
         
