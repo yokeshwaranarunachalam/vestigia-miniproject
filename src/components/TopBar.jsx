@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { searchAll } from '../lib/dashboard';
 
-export default function TopBar({ title, subtitle }) {
+export default function TopBar({ title, subtitle, onOpenMobileMenu }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
 
@@ -98,10 +98,15 @@ export default function TopBar({ title, subtitle }) {
   };
 
   return (
-    <div className="h-16 bg-white border-b border-gray-200 px-6 flex items-center justify-between flex-shrink-0 relative z-30">
+    <div className="h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between flex-shrink-0 relative z-30">
       {/* Left side: Mobile Menu + Title */}
       <div className="flex items-center gap-4">
-        <button className="md:hidden p-2 -ml-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          className="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+          title="Open navigation"
+        >
           <Menu className="w-5 h-5" />
         </button>
         <div>

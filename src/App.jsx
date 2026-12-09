@@ -30,6 +30,7 @@ function AuthenticatedLayout() {
   const { user } = useAuth();
   const [currentPage, setCurrentPage] = useState('dashboard');
   const [isAIOpen, setIsAIOpen] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Derive displayName from user metadata or email or fallback
   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || mockUser.name;
@@ -49,12 +50,18 @@ function AuthenticatedLayout() {
           }
         }}
         userName={displayName}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
       {/* Main Workspace */}
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
-        <TopBar title={currentPage} subtitle="Overview" />
-        <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">
+        <TopBar
+          title={currentPage}
+          subtitle="Overview"
+          onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+        />
+        <main className="flex-1 overflow-auto bg-slate-50/70">
           <Routes>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/academics" element={<Academics />} />
