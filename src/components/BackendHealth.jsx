@@ -68,16 +68,20 @@ export default function BackendHealth() {
 
     // 3. Check Storage Bucket 'certificates'
     try {
-      const { data: buckets, error: storageErr } = await supabase.storage.listBuckets();
+      const { data: { session } } = await supabase.auth.getSession();
+      const folder = session?.user?.id || '';
+      const { error: storageErr } = await supabase.storage
+        .from('certificates')
+        .list(folder, { limit: 1 });
+
       if (storageErr) {
-        newResults.storage = { status: 'error', message: storageErr.message };
-      } else {
-        const hasBucket = buckets?.some(b => b.name === 'certificates');
-        if (hasBucket) {
-          newResults.storage = { status: 'ok', message: 'certificates bucket exists' };
-        } else {
+        if (storageErr.message?.includes('Bucket not found')) {
           newResults.storage = { status: 'error', message: 'Bucket missing! Run setup_all.sql' };
+        } else {
+          newResults.storage = { status: 'error', message: storageErr.message };
         }
+      } else {
+        newResults.storage = { status: 'ok', message: 'certificates bucket ready' };
       }
     } catch (e) {
       newResults.storage = { status: 'error', message: e.message };
@@ -252,7 +256,7 @@ export default function BackendHealth() {
                   Edge Functions
                 </h4>
                 <div className="space-y-1.5">
-                  {['get-academics', 'save-semester'].map((fn) => {
+                  {['get-academics'].map((fn) => {
                     const res = results.functions[fn] || { status: 'checking', message: 'Checking...' };
                     return (
                       <div

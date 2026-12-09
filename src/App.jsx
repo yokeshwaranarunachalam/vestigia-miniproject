@@ -13,7 +13,6 @@ import Hackathons from './pages/Hackathons';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import AIAssistant from './components/AIAssistant';
-import BackendHealth from './components/BackendHealth';
 import { mockUser } from './lib/mockData';
 
 // Helper component to track route changes and update active page in navigation
@@ -99,7 +98,6 @@ export default function App() {
             }
           />
         </Routes>
-        <BackendHealth />
       </AuthProvider>
     </BrowserRouter>
   );
